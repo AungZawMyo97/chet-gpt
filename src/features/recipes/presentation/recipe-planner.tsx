@@ -386,6 +386,7 @@ function IngredientPanel({
             </label>
             <Select
               value={style}
+              items={styleLabels}
               onValueChange={(value) => onStyleChange(value as RecipeStyle)}
             >
               <SelectTrigger
