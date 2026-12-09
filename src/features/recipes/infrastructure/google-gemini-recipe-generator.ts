@@ -12,8 +12,6 @@ import {
 } from "@/features/recipes/infrastructure/recipe-ai-output";
 import { generateFallbackResult } from "@/features/recipes/infrastructure/ai-request-error";
 
-const geminiTimeoutMs = 25_000;
-
 export class GoogleGeminiRecipeGenerator implements RecipeGenerator {
   private readonly model: string;
 
@@ -40,30 +38,7 @@ export class GoogleGeminiRecipeGenerator implements RecipeGenerator {
 
     try {
       const ai = new GoogleGenAI({ apiKey: this.apiKey });
-      const response = await this.sendWithTimeout(ai, request, sourceRecipes);
-      const outputText = response.text ?? "";
-
-      return {
-        recipes: parseRecipeOutput(outputText),
-        source: "ai",
-      };
-    } catch (error) {
-      return generateFallbackResult(
-        this.fallbackGenerator,
-        request,
-        "Google Gemini",
-        error,
-      );
-    }
-  }
-
-  private async sendWithTimeout(
-    ai: GoogleGenAI,
-    request: RecipeRequest,
-    sourceRecipes: RecipeDocument[],
-  ) {
-    return await Promise.race([
-      ai.models.generateContent({
+      const response = await ai.models.generateContent({
         model: request.model || this.model,
         contents: buildRecipePrompt(request, sourceRecipes),
         config: {
@@ -81,56 +56,34 @@ export class GoogleGeminiRecipeGenerator implements RecipeGenerator {
                     burmeseTitle: { type: "string" },
                     summary: { type: "string" },
                     cookTimeMinutes: { type: "integer" },
-                    difficulty: {
-                      type: "string",
-                      enum: ["Easy", "Medium", "Hard"],
-                    },
-                    matchingIngredients: {
-                      type: "array",
-                      items: { type: "string" },
-                    },
-                    missingIngredients: {
-                      type: "array",
-                      items: { type: "string" },
-                    },
-                    steps: {
-                      type: "array",
-                      items: { type: "string" },
-                    },
-                    tips: {
-                      type: "array",
-                      items: { type: "string" },
-                    },
+                    difficulty: { type: "string", enum: ["Easy", "Medium", "Hard"] },
+                    matchingIngredients: { type: "array", items: { type: "string" } },
+                    missingIngredients: { type: "array", items: { type: "string" } },
+                    steps: { type: "array", items: { type: "string" } },
+                    tips: { type: "array", items: { type: "string" } },
                   },
-                  required: [
-                    "id",
-                    "title",
-                    "burmeseTitle",
-                    "summary",
-                    "cookTimeMinutes",
-                    "difficulty",
-                    "matchingIngredients",
-                    "missingIngredients",
-                    "steps",
-                    "tips",
-                  ],
+                  required: ["id", "title", "burmeseTitle", "summary", "cookTimeMinutes", "difficulty", "matchingIngredients", "missingIngredients", "steps", "tips"],
                 },
               },
             },
             required: ["recipes"],
           },
         },
-      }),
-      createTimeoutError(),
-    ]);
-  }
-}
+      });
+      const outputText = response.text ?? "";
 
-function createTimeoutError(): Promise<never> {
-  return new Promise((_, reject) => {
-    setTimeout(
-      () => reject(new Error("Google Gemini request timed out after 25 seconds.")),
-      geminiTimeoutMs,
-    );
-  });
+      return {
+        recipes: parseRecipeOutput(outputText),
+        source: "ai",
+      };
+    } catch (error) {
+      return generateFallbackResult(
+        this.fallbackGenerator,
+        request,
+        "Google Gemini",
+        error,
+      );
+    }
+  }
+
 }
