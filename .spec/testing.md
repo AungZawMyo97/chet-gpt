@@ -61,7 +61,7 @@ tests/
 * **Test cases**:
   * Validates successful parsing of AI-returned recipe JSON.
   * Mocks active SDK network requests using custom vitest handlers.
-  * Verifies 25-second timeout logic via `Promise.race` triggers.
+  * Verifies provider failure logging uses only the status code and message.
   * Verifies dynamic model configuration: asserts that the request-level `model` attribute overrides the constructor-level default when passed to the fetch query.
   * Verifies seamless fallback routing: when the AI key is missing or the request fails, it redirects execution to `LocalRecipeGenerator` and appends a warning note.
 

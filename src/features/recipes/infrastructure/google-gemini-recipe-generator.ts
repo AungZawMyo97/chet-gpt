@@ -20,7 +20,7 @@ export class GoogleGeminiRecipeGenerator implements RecipeGenerator {
     private readonly fallbackGenerator: RecipeGenerator,
     model?: string,
   ) {
-    this.model = model || process.env.GEMINI_MODEL || "gemini-3.8-flash";
+    this.model = model || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   }
 
   async generate(

@@ -97,7 +97,7 @@ describe("GoogleGeminiRecipeGenerator", () => {
     expect(callArgs?.model).toBe("request-level-model");
   });
 
-  it("defaults to the gemini-3.8-flash model when no model is provided", async () => {
+  it("defaults to the gemini-3.5-flash-lite model when no model is provided", async () => {
     vi.stubEnv("GEMINI_MODEL", "");
 
     const mockResponse = {
@@ -134,7 +134,7 @@ describe("GoogleGeminiRecipeGenerator", () => {
     expect(result.source).toBe("ai");
 
     const callArgs = mockGenerateContent.mock.calls[0]?.[0];
-    expect(callArgs?.model).toBe("gemini-3.8-flash");
+    expect(callArgs?.model).toBe("gemini-3.5-flash-lite");
   });
 
   it("includes knowledge base source recipes in the Gemini prompt", async () => {

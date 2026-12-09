@@ -7,7 +7,7 @@ export async function generateFallbackResult(
   providerName: string,
   error: unknown,
 ): Promise<RecipeResult> {
-  void error;
+  console.warn(`${providerName} recipe request failed.`, formatProviderLog(error));
 
   const fallbackResult = await fallbackGenerator.generate(request);
 
@@ -15,4 +15,20 @@ export async function generateFallbackResult(
     ...fallbackResult,
     note: `${providerName} is not available now, so local recipe suggestions are shown.`,
   };
+}
+
+function formatProviderLog(error: unknown): string {
+  if (!error || typeof error !== "object") {
+    return "Unknown error.";
+  }
+
+  const providerError = error as {
+    message?: string;
+    status?: number;
+    statusCode?: number;
+  };
+  const statusCode = providerError.status ?? providerError.statusCode;
+  const status = statusCode ? `${statusCode}: ` : "";
+
+  return `${status}${providerError.message ?? "Unknown error."}`;
 }
